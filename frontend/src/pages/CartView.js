@@ -1,92 +1,80 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Container, Typography, Paper, List, ListItem, ListItemText, Divider, Button, Box } from '@mui/material';
+import { Container, Typography, Paper, List, Button, Box, CircularProgress } from '@mui/material';
+import CartItem from '../components/CartItem';
 
 function CartView() {
   const [cart, setCart] = useState(null);
   const [error, setError] = useState(false);
 
+  // Hämtar användarens senaste varukorg från backend när komponenten laddas
   useEffect(() => {
-    // Vi hämtar varukorgen för vår dummy-användare (ID 1)
+    // Vi använder en hårdkodad användare (ID: 1) för detta projekt
     axios.get('http://localhost:3000/users/1/getCart')
-      .then(response => {
-        setCart(response.data);
-      })
+      .then(response => setCart(response.data))
       .catch(err => {
         console.error("Kunde inte hämta varukorgen:", err);
         setError(true);
       });
   }, []);
 
-  // Om användaren inte har någon varukorg än, eller om något gick fel
+  // Visar ett felmeddelande om varukorgen är tom eller inte kunde hämtas
   if (error) {
     return (
       <Container sx={{ mt: 4 }}>
-        <Typography variant="h5">Din varukorg är tom.</Typography>
+        <Typography variant="h5" color="text.secondary">Din varukorg är tom.</Typography>
       </Container>
     );
   }
 
-  // Visas medan vi väntar på svar från servern
+  // Visar en laddningsindikator i väntan på svar från API:et
   if (!cart) {
-    return <Typography sx={{ mt: 4, textAlign: 'center' }}>Laddar varukorg...</Typography>;
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}>
+        <CircularProgress size={60} />
+      </Box>
+    );
   }
 
-  // Räkna ut totalsumman för hela varukorgen
-  // Vi multiplicerar priset med antalet (som ligger inbakat i cart_row)
+  // Beräknar totalsumman genom att multiplicera priset med antalet för varje produkt i varukorgen
   const totalPrice = cart.products ? cart.products.reduce((total, product) => {
     return total + (product.price * product.cart_row.amount);
   }, 0) : 0;
 
+  // Hanterar klick på kassaknappen
+  const handleCheckout = () => {
+    alert("Bruh 💸");
+  };
+
   return (
     <Container sx={{ marginTop: 4, maxWidth: '800px' }}>
-      <Typography variant="h4" gutterBottom>
+      <Typography variant="h4" gutterBottom sx={{ fontWeight: 'bold', color: 'primary.main' }}>
         Din Varukorg
       </Typography>
 
-      <Paper elevation={3} sx={{ p: 2 }}>
-        <List>
+      <Paper elevation={3} sx={{ p: { xs: 2, md: 4 }, borderRadius: 2 }}>
+        <List disablePadding>
+          {/* Loopar igenom varukorgens produkter och renderar en underkomponent för varje rad */}
           {cart.products && cart.products.map((product) => (
-            <React.Fragment key={product.id}>
-              <ListItem sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <ListItemText 
-                  primary={product.title} 
-                  secondary={`Antal: ${product.cart_row.amount} st x ${product.price} kr`} 
-                />
-                <Typography variant="body1" sx={{ fontWeight: 'bold' }}>
-                  {product.price * product.cart_row.amount} kr
-                </Typography>
-              </ListItem>
-              <Divider />
-            </React.Fragment>
+            <CartItem key={product.id} product={product} />
           ))}
         </List>
         
-        {/* Sammanställning och Totalsumma */}
-        <Box sx={{ 
-          display: 'flex', 
-          justifyContent: 'space-between', 
-          alignItems: 'center', 
-          mt: 3, 
-          p: 2, 
-          backgroundColor: '#f5f5f5', 
-          borderRadius: 1 
-        }}>
-          <Typography variant="h6">
-            Totalsumma:
-          </Typography>
-          <Typography variant="h5" color="primary" sx={{ fontWeight: 'bold' }}>
+        {/* Sammanställning av totalsumman */}
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 4, p: 3, backgroundColor: '#f5f5f5', borderRadius: 1 }}>
+          <Typography variant="h6">Totalsumma:</Typography>
+          <Typography variant="h5" color="secondary" sx={{ fontWeight: 'bold' }}>
             {totalPrice} kr
           </Typography>
         </Box>
 
-        {/* Låtsas-knapp för att gå till kassan */}
-        <Box sx={{ mt: 3, display: 'flex', justifyContent: 'flex-end' }}>
+        <Box sx={{ mt: 4, display: 'flex', justifyContent: 'flex-end' }}>
           <Button 
             variant="contained" 
-            color="success" 
+            color="primary" 
             size="large" 
-            onClick={() => alert('Här hade vi skickat dig till Swish eller Klarna! 💸')}
+            onClick={handleCheckout}
+            sx={{ px: 5, py: 1.5, fontSize: '1.1rem', fontWeight: 'bold' }}
           >
             Gå till kassan
           </Button>

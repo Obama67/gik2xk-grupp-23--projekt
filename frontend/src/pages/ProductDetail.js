@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 // Vi importerar lite fler snygga komponenter och ikoner från Material UI
-import { Container, Typography, Grid, CardMedia, Box, Button, Divider, Rating, Chip, Paper, TextField } from '@mui/material';
+import { Container, Typography, Grid, CardMedia, Box, Button, Divider, Rating, Chip, Paper, TextField, 
+  CircularProgress, Snackbar, Alert } from '@mui/material';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -13,6 +14,7 @@ function ProductDetail() {
   const [product, setProduct] = useState(null);
   const [userRating, setUserRating] = useState(0);
   const [amount, setAmount] = useState(1);
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
 
   const fetchProduct = () => {
     axios.get(`http://localhost:3000/products/${id}`)
@@ -36,11 +38,11 @@ function ProductDetail() {
 
   const addToCart = () => {
     axios.post('http://localhost:3000/cart/addProduct', {
-      userId: 1, // Vår dummy-användare
+      userId: 1,
       productId: id,
       amount: Number(amount)
     })
-    .then(() => alert("Produkten ligger nu i varukorgen! 🛒"))
+    .then(() => setSnackbarOpen(true)) 
     .catch(error => console.error("Kunde inte lägga i varukorg:", error));
   };
 
@@ -56,7 +58,13 @@ function ProductDetail() {
     }
   };
 
-  if (!product) return <Typography sx={{ mt: 4, textAlign: 'center' }}>Laddar produkt...</Typography>;
+  if (!product) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}>
+        <CircularProgress size={60} />
+      </Box>
+    );
+  }
 
   const totalRatings = product.ratings ? product.ratings.length : 0;
   const averageRating = totalRatings > 0 
@@ -167,6 +175,21 @@ function ProductDetail() {
           </Grid>
         </Grid>
       </Paper>
+      {/* grafisk feedback när en produkt läggs i varukorgen.*/}
+      <Snackbar 
+        open={snackbarOpen} 
+        autoHideDuration={4000} 
+        onClose={() => setSnackbarOpen(false)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert 
+          onClose={() => setSnackbarOpen(false)} 
+          severity="success" 
+          sx={{ width: '100%', fontSize: '1.2rem', padding: '15px 25px', alignItems: 'center', boxShadow: 3 }}
+        >
+          Produkten lades till i varukorgen!
+        </Alert>
+      </Snackbar>
     </Container>
   );
 }

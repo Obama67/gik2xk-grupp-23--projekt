@@ -46,7 +46,7 @@ sequelize.authenticate()
     .then(() => {
         console.log('Databasuppkopplingen lyckades');
         // return sequelize.sync(); // Byt till raden under tillfälligt för att tvinga omstrukturering
-        return sequelize.sync({ alter: true }); // Uppdaterar databasen med våra nya tabeller
+        return sequelize.sync(); // Uppdaterar databasen med våra nya tabeller
     })
     .catch((error) => {
         console.error('Kunde inte ansluta till databasen:', error);

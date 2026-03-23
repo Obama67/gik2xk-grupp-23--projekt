@@ -3,12 +3,15 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 // Vi importerar lite fler snygga komponenter och ikoner från Material UI
 import { Container, Typography, Grid, CardMedia, Box, Button, Divider, Rating, Chip, Paper, TextField, 
-  CircularProgress, Snackbar, Alert } from '@mui/material';
+  CircularProgress, Snackbar, Alert, Collapse, List, ListItem } from '@mui/material';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 
 function ProductDetail() {
+  const [showRatings, setShowRatings] = useState(false);
   const { id } = useParams();
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
@@ -76,7 +79,7 @@ function ProductDetail() {
       <Paper elevation={4} sx={{ p: { xs: 2, md: 4 }, borderRadius: 3 }}>
         <Grid container spacing={6}>
           
-          {/* VÄNSTER SIDA: Bilden */}
+          {/*På vänster sida har vi Bilden */}
           <Grid item xs={12} md={6}>
             <CardMedia
               component="img"
@@ -93,7 +96,7 @@ function ProductDetail() {
             />
           </Grid>
 
-          {/* HÖGER SIDA: Information och knappar */}
+          {/* På höger sida har vi Information och knappar */}
           <Grid item xs={12} md={6} sx={{ display: 'flex', flexDirection: 'column' }}>
             
             <Typography variant="h3" component="h1" gutterBottom sx={{ fontWeight: 'bold', color: 'primary.main' }}>
@@ -161,6 +164,36 @@ function ProductDetail() {
                 </Button>
               </Box>
             </Box>
+            
+            {/* Lista av alla betyg */}
+            <Box sx={{ mt: 2 }}>
+              <Button
+                variant="text"
+                color="primary"
+                onClick={() => setShowRatings(!showRatings)}
+                endIcon={showRatings ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+                disabled={totalRatings === 0}
+              >
+                {showRatings ? 'Dölj betyg' : `Visa alla betyg (${totalRatings} st)`}
+              </Button>
+
+              <Collapse in={showRatings}>
+                <List dense sx={{ mt: 1, bgcolor: 'background.default', borderRadius: 2, p: 1 }}>
+                  {product.ratings && product.ratings.map((r, index) => (
+                    <ListItem key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Typography variant="body2" color="text.secondary" sx={{ minWidth: '30px' }}>
+                        #{index + 1}
+                      </Typography>
+                      <Rating value={r.rating} readOnly size="small" />
+                      <Typography variant="body2" color="text.secondary">
+                        {r.rating} / 5
+                      </Typography>
+                    </ListItem>
+                  ))}
+                </List>
+              </Collapse>
+            </Box>
+            
 
             {/* Admin-knappar i botten */}
             <Box sx={{ mt: 'auto', pt: 2, display: 'flex', gap: 2, justifyContent: 'flex-end' }}>

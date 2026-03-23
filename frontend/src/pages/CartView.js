@@ -7,18 +7,21 @@ function CartView() {
   const [cart, setCart] = useState(null);
   const [error, setError] = useState(false);
 
-  // Hämtar användarens senaste varukorg från backend när komponenten laddas
-  useEffect(() => {
-    // Vi använder en hårdkodad användare (ID: 1) för detta projekt
+  // Hämtar varukorgen för hårdkodad användare (ID: 1)
+  const fetchCart = () => {
     axios.get('http://localhost:3000/users/1/getCart')
       .then(response => setCart(response.data))
       .catch(err => {
         console.error("Kunde inte hämta varukorgen:", err);
         setError(true);
       });
+  };
+
+  // Körs när komponenten laddas
+  useEffect(() => {
+    fetchCart();
   }, []);
 
-  // Visar ett felmeddelande om varukorgen är tom eller inte kunde hämtas
   if (error) {
     return (
       <Container sx={{ mt: 4 }}>
@@ -27,7 +30,7 @@ function CartView() {
     );
   }
 
-  // Visar en laddningsindikator i väntan på svar från API:et
+  // Visar laddningsindikator medan data hämtas
   if (!cart) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}>
@@ -36,12 +39,11 @@ function CartView() {
     );
   }
 
-  // Beräknar totalsumman genom att multiplicera priset med antalet för varje produkt i varukorgen
+  // Beräknar totalsumman för alla produkter i varukorgen
   const totalPrice = cart.products ? cart.products.reduce((total, product) => {
     return total + (product.price * product.cart_row.amount);
   }, 0) : 0;
 
-  // Hanterar klick på kassaknappen
   const handleCheckout = () => {
     alert("Bruh 💸");
   };
@@ -54,13 +56,19 @@ function CartView() {
 
       <Paper elevation={3} sx={{ p: { xs: 2, md: 4 }, borderRadius: 2 }}>
         <List disablePadding>
-          {/* Loopar igenom varukorgens produkter och renderar en underkomponent för varje rad */}
+          {/* Renderar en CartItem per produkt, skickar med cartId och fetchCart 
+              så varje rad kan uppdatera sig och ladda om varukorgen */}
           {cart.products && cart.products.map((product) => (
-            <CartItem key={product.id} product={product} />
+            <CartItem 
+              key={product.id} 
+              product={product}
+              cartId={cart.id}
+              onCartUpdate={fetchCart}
+            />
           ))}
         </List>
         
-        {/* Sammanställning av totalsumman */}
+        {/* Totalsumma */}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 4, p: 3, backgroundColor: '#f5f5f5', borderRadius: 1 }}>
           <Typography variant="h6">Totalsumma:</Typography>
           <Typography variant="h5" color="secondary" sx={{ fontWeight: 'bold' }}>

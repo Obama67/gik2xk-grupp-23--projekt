@@ -1,16 +1,20 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Card, CardMedia, CardContent, Typography, Box, Chip, Button } from '@mui/material';
 
 // Vi tar emot 'product' som en prop (skickad från Home.js)
 function ProductItem({ product }) {
+  const navigate = useNavigate();
+
   return (
     <Card 
+      onClick={() => navigate(`/products/${product.id}`)}
       sx={{ 
         height: '100%', 
         display: 'flex', 
         flexDirection: 'column',
         transition: 'all 0.3s ease',
+        cursor: 'pointer',
         '&:hover': { transform: 'translateY(-8px)', boxShadow: '0 12px 20px rgba(0,0,0,0.1)' }
       }}
     >
@@ -29,8 +33,14 @@ function ProductItem({ product }) {
         <Box sx={{ mt: 'auto', pt: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Chip label={`${product.price} kr`} color="secondary" sx={{ fontWeight: 'bold', fontSize: '1.1rem', px: 1 }} />
           
-          <Button variant="contained" color="primary" component={Link} to={`/products/${product.id}`}>
-            Köp nu
+          <Button 
+            variant="contained" 
+            color="primary" 
+            component={Link} 
+            to={`/products/${product.id}`}
+            onClick={(e) => e.stopPropagation()} // Hindrar att kortets onClick också triggas
+          >
+            Mer...
           </Button>
         </Box>
       </CardContent>

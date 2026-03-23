@@ -39,13 +39,10 @@ Rating.belongsTo(Product);
 Cart.belongsToMany(Product, { through: CartRow });
 Product.belongsToMany(Cart, { through: CartRow });
 
-// -----------------------------
-
 // Testa databasuppkopplingen och synka
 sequelize.authenticate()
     .then(() => {
         console.log('Databasuppkopplingen lyckades');
-        // return sequelize.sync(); // Byt till raden under tillfälligt för att tvinga omstrukturering
         return sequelize.sync(); // Uppdaterar databasen med våra nya tabeller
     })
     .catch((error) => {

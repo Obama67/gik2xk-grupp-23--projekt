@@ -28,7 +28,7 @@ function App() {
       <CssBaseline />
       <BrowserRouter>
         
-        {/* Här använder vi vår nya fristående komponent! */}
+        {/* Här använder vi våra fristående komponent */}
         <Navbar />
 
         <Container sx={{ marginTop: 5, marginBottom: 5 }}>

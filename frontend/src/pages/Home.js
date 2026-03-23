@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Grid, Typography, Container } from '@mui/material';
-import ProductItem from '../components/ProductItem'; // Importera vår nya komponent!
+import ProductItem from '../components/ProductItem'; // Importera vår nya komponent
 
 function Home() {
   const [products, setProducts] = useState([]);

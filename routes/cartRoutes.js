@@ -51,4 +51,39 @@ router.post('/addProduct', async (req, res) => {
     }
 });
 
+// Uppdatera antal för en specifik produkt i varukorgen (PUT)
+router.put('/updateProduct', async (req, res) => {
+    try {
+        const { cartId, productId, amount } = req.body;
+        // Hitta rätt rad i kopplingstabellen
+        const cartRow = await CartRow.findOne({ where: { cartId, productId } });
+        if (cartRow) {
+            cartRow.amount = amount;
+            await cartRow.save();
+            res.json({ message: 'Antal uppdaterat!', cartRow });
+        } else {
+            res.status(404).json({ error: 'Produkten hittades inte i varukorgen' });
+        }
+    } catch (error) {
+        res.status(500).json({ error: 'Kunde inte uppdatera antalet' });
+    }
+});
+
+// Ta bort en produkt från varukorgen (DELETE)
+router.delete('/removeProduct', async (req, res) => {
+    try {
+        const { cartId, productId } = req.body;
+        // Hitta och radera raden i kopplingstabellen
+        const cartRow = await CartRow.findOne({ where: { cartId, productId } });
+        if (cartRow) {
+            await cartRow.destroy();
+            res.json({ message: 'Produkten borttagen från varukorgen!' });
+        } else {
+            res.status(404).json({ error: 'Produkten hittades inte i varukorgen' });
+        }
+    } catch (error) {
+        res.status(500).json({ error: 'Kunde inte ta bort produkten' });
+    }
+});
+
 module.exports = router;

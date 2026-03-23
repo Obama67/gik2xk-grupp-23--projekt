@@ -3,7 +3,7 @@ const router = express.Router();
 const Product = require('../models/Product');
 const Rating = require('../models/Rating'); // Vi behöver denna för att hämta betyg
 
-// 1. CREATE - Skapa en ny produkt (POST)
+//CREATE Skapa en ny produkt (POST)
 router.post('/', async (req, res) => {
     try {
         const newProduct = await Product.create(req.body);
@@ -13,7 +13,7 @@ router.post('/', async (req, res) => {
     }
 });
 
-// 2. READ ALL - Hämta alla produkter (GET)
+//READ ALL Hämta alla produkter (GET)
 router.get('/', async (req, res) => {
     try {
         const products = await Product.findAll();
@@ -23,11 +23,11 @@ router.get('/', async (req, res) => {
     }
 });
 
-// 3. READ ONE - Hämta en specifik produkt via ID (GET)
+// READ ONE Hämta en specifik produkt via ID (GET)
 router.get('/:id', async (req, res) => {
     try {
         const product = await Product.findByPk(req.params.id, {
-            include: [Rating] // Krav: Inkludera produktens samtliga betyg 
+            include: [Rating] // Inkludera produktens samtliga betyg 
         });
         
         if (product) {
@@ -40,7 +40,7 @@ router.get('/:id', async (req, res) => {
     }
 });
 
-// 4. UPDATE - Ändra en produkt (PUT)
+// UPDATE Ändra en produkt (PUT)
 router.put('/:id', async (req, res) => {
     try {
         const product = await Product.findByPk(req.params.id);
@@ -55,7 +55,7 @@ router.put('/:id', async (req, res) => {
     }
 });
 
-// 5. DELETE - Ta bort en produkt (DELETE)
+// DELETE Ta bort en produkt (DELETE)
 router.delete('/:id', async (req, res) => {
     try {
         const product = await Product.findByPk(req.params.id);
@@ -70,12 +70,10 @@ router.delete('/:id', async (req, res) => {
     }
 });
 
-module.exports = router;
-
-// 6. Betygsätt en produkt (POST)
+// Betygsätt en produkt (POST)
 router.post('/:id/rate', async (req, res) => {
     try {
-        const { rating } = req.body; // Vi förväntar oss en siffra i bodyn, t.ex. { "rating": 4.5 }
+        const { rating } = req.body; 
         const productId = req.params.id;
 
         // Kontrollera först att produkten faktiskt finns
@@ -96,3 +94,5 @@ router.post('/:id/rate', async (req, res) => {
         res.status(500).json({ error: 'Kunde inte spara betyget' });
     }
 });
+
+module.exports = router;
